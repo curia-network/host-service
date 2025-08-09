@@ -285,22 +285,37 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
           <CardContent className="text-center">
             <FarcasterLoginButton
               auto
-              onComplete={async ({ user, token }) => {
-                console.log('[AuthenticationStep] Farcaster login completed:', { user, token });
+              onComplete={async ({ user, token, authKitProfile }) => {
+                console.log('[AuthenticationStep] Farcaster login completed:', { user, token, authKitProfile });
+                
+                // Use rich AuthKit profile data for display, but store basic backend data
+                const richDisplayName = authKitProfile?.displayName || authKitProfile?.username || user.name;
+                const richAvatar = authKitProfile?.pfpUrl || user.profile_picture_url;
+                
+                // Add session to SessionManager (with rich profile data for display)
                 await sessionManager.addSession({
                   sessionToken: token,
                   userId: user.user_id,
                   identityType: 'farcaster' as any,
-                  name: user.name,
-                  profileImageUrl: user.profile_picture_url || undefined,
+                  name: richDisplayName,
+                  profileImageUrl: richAvatar || undefined,
                   expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
                   isActive: true,
                 });
+                
+                // Explicitly set as active session to ensure it's the current one
+                await sessionManager.setActiveSession(token);
+                console.log('[AuthenticationStep] Farcaster session set as active:', token);
+                
+                // Pass rich profile data to ProfilePreviewStep
                 handleConnectionSuccess({
                   type: 'farcaster',
                   userId: user.user_id,
-                  name: user.name,
-                  avatar: user.profile_picture_url,
+                  name: richDisplayName,
+                  avatar: richAvatar,
+                  username: authKitProfile?.username,
+                  bio: authKitProfile?.bio,
+                  fid: authKitProfile?.fid,
                   verificationLevel: 'verified' as const,
                   sessionToken: token,
                 });

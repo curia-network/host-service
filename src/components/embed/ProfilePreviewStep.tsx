@@ -96,9 +96,19 @@ export const ProfilePreviewStep: React.FC<ProfilePreviewStepProps> = ({
                 <div className="text-xl font-bold text-foreground mb-2">
                   {profileData.name || 'Farcaster User'}
                 </div>
-                {profileData.userId && (
+                {(profileData as any).username && (
                   <div className="text-sm text-purple-600 dark:text-purple-400 mb-2">
-                    {profileData.userId}
+                    @{(profileData as any).username}
+                  </div>
+                )}
+                {(profileData as any).fid && (
+                  <div className="text-xs text-muted-foreground mb-2">
+                    FID: {(profileData as any).fid}
+                  </div>
+                )}
+                {(profileData as any).bio && (
+                  <div className="text-sm text-foreground mb-3 italic">
+                    "{(profileData as any).bio}"
                   </div>
                 )}
                 <div className="text-sm text-muted-foreground">

@@ -1,9 +1,20 @@
 "use client";
 import React from 'react';
-import { SignInButton, useProfile } from '@farcaster/auth-kit';
+import { SignInButton, useProfile, useSignInMessage } from '@farcaster/auth-kit';
 
 interface FarcasterLoginButtonProps {
-  onComplete: (payload: { user: any, token: string, expiresAt: string }) => void;
+  onComplete: (payload: { 
+    user: any, 
+    token: string, 
+    expiresAt: string,
+    authKitProfile?: {
+      fid: number,
+      username?: string,
+      displayName?: string,
+      bio?: string,
+      pfpUrl?: string
+    }
+  }) => void;
   auto?: boolean;
 }
 
@@ -15,49 +26,73 @@ export const FarcasterLoginButton: React.FC<FarcasterLoginButtonProps> = ({ onCo
     isAuthenticated,
     profile: { fid, username, displayName, bio, pfpUrl }
   } = useProfile();
+  
+  const { message, signature } = useSignInMessage();
 
-  console.log('[FarcasterLoginButton] AuthKit Profile state:', {
+  console.log('[FarcasterLoginButton] AuthKit state:', {
     isAuthenticated,
     fid,
     username,
     displayName,
     bio,
-    pfpUrl
+    pfpUrl,
+    hasMessage: !!message,
+    hasSignature: !!signature
   });
 
-  // Handle authentication completion
+  // Handle authentication completion - now with REAL backend verification
   React.useEffect(() => {
-    if (isAuthenticated && fid && !isProcessing) {
-      console.log('[FarcasterLoginButton] User authenticated, processing backend verification...');
+    if (isAuthenticated && fid && message && signature && !isProcessing) {
+      console.log('[FarcasterLoginButton] User authenticated with message/signature, verifying with backend...');
       setIsProcessing(true);
       
-      // We need to get the message and signature from AuthKit
-      // This might require using useSignInMessage() alongside the official components
-      console.log('[FarcasterLoginButton] TODO: Get message/signature for backend verification');
-      
-      // For now, create a session with the profile data
-      // Note: In production, we still need backend verification
-      const mockAuthData = {
-        user: {
-          user_id: `fc:${fid}`,
-          name: displayName || username || `farcaster:${fid}`,
-          profile_picture_url: pfpUrl || null,
-          identity_type: 'farcaster',
-          wallet_address: null,
-          ens_domain: username,
-          up_address: null,
-          is_anonymous: false,
-          farcaster_fid: fid,
-        },
-        token: `temp_token_${Date.now()}`, // Would be from backend
-        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        authMethod: 'farcaster',
+      const verifyWithBackend = async () => {
+        try {
+          console.log('[FarcasterLoginButton] Sending verification request to backend:', {
+            hasMessage: !!message,
+            hasSignature: !!signature
+          });
+          
+          const response = await fetch('/api/auth/farcaster', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              message,
+              signature
+            })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Backend verification failed: ${response.status}`);
+          }
+
+          const authData = await response.json();
+          console.log('[FarcasterLoginButton] ✅ Backend verification successful:', authData);
+          
+          // Include rich AuthKit profile data alongside backend response
+          onComplete({
+            ...authData,
+            authKitProfile: {
+              fid,
+              username,
+              displayName,
+              bio,
+              pfpUrl
+            }
+          });
+        } catch (error) {
+          console.error('[FarcasterLoginButton] ❌ Backend verification failed:', error);
+          setIsProcessing(false);
+          // You might want to show an error state here
+        }
       };
       
-      console.log('[FarcasterLoginButton] 🎉 Completing with profile data:', mockAuthData);
-      onComplete(mockAuthData);
+      verifyWithBackend();
     }
-  }, [isAuthenticated, fid, username, displayName, bio, pfpUrl, onComplete, isProcessing]);
+  }, [isAuthenticated, fid, message, signature, onComplete, isProcessing]);
 
   // Auto-trigger sign-in if requested
   React.useEffect(() => {

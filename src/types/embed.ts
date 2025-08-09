@@ -46,7 +46,7 @@ export interface Community {
 }
 
 export interface ProfileData {
-  type: 'ens' | 'universal_profile' | 'anonymous';
+  type: 'ens' | 'universal_profile' | 'farcaster' | 'anonymous';
   address?: string;
   name?: string;
   avatar?: string | null;

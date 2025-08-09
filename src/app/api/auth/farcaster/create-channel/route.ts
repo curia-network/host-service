@@ -22,10 +22,10 @@ export async function POST(request: NextRequest) {
     const callback = process.env.FARCASTER_SIWF_CALLBACK_URI || undefined;
 
     // Create channel
-    const res = await fetch(`${relayBase}/v1/channel`, { method: 'POST' });
+    const res = await fetch(`${relayBase}/v1/channel`, { method: 'POST', headers: { 'content-type': 'application/json' } });
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Relay create channel failed: ${res.status} ${text}`);
+      return applyCorsHeaders(NextResponse.json({ error: 'relay_create_failed', status: res.status, body: text }, { status: 500 }), origin);
     }
     const json = await res.json();
     const channelToken: string = json?.channelToken || json?.token || json?.channel_token;

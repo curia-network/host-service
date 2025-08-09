@@ -199,9 +199,10 @@ const EmbedContent: React.FC = () => {
       console.log('[Embed] Session valid with user data:', userData);
       
       // Create ProfileData from session user data
-      const sessionProfileData: ProfileData = {
+        const sessionProfileData: ProfileData = {
         type: userData.identity_type === 'ens' ? 'ens' : 
-              userData.identity_type === 'universal_profile' ? 'universal_profile' : 'anonymous',
+              userData.identity_type === 'universal_profile' ? 'universal_profile' : 
+              userData.identity_type === 'farcaster' ? 'farcaster' : 'anonymous',
         address: userData.wallet_address || userData.up_address,
         name: userData.name,
         domain: userData.ens_domain,

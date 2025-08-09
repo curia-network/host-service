@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       return applyCorsHeaders(NextResponse.json({ error: 'channelToken required' }, { status: 400 }), origin);
     }
 
-    const relayBase = process.env.FARCASTER_RELAY_BASE_URL || 'https://connect.farcaster.xyz';
+    const relayBase = process.env.FARCASTER_RELAY_BASE_URL || 'https://relay.farcaster.xyz';
     const pollInterval = Number(process.env.FARCASTER_RELAY_POLL_INTERVAL_MS || 2000);
     const pollTimeout = Number(process.env.FARCASTER_RELAY_POLL_TIMEOUT_MS || 60000);
 
@@ -83,8 +83,9 @@ export async function POST(request: NextRequest) {
       }
       // Verify signature against SIWE prepared message
       const prepared = siwe.prepareMessage();
-      const valid = await verifyMessage({ message: prepared, signature });
-      recovered = valid ? siwe.address : null;
+      const address = siwe.address as `0x${string}`;
+      const valid = await verifyMessage({ message: prepared, signature: signature as `0x${string}`, address });
+      recovered = valid ? address : null;
     } catch (e) {
       recovered = null;
     }
@@ -153,7 +154,7 @@ export async function POST(request: NextRequest) {
       await pool.query('ROLLBACK');
       throw e;
     } finally {
-      pool.release && pool.release();
+      try { client.release(); } catch {}
     }
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Internal error';

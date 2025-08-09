@@ -20,6 +20,7 @@ import { EthereumProfileProvider, useEthereumProfile } from '@/contexts/Ethereum
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import Image from 'next/image';
 import { sessionManager } from '@/lib/SessionManager';
+import { FarcasterLogin } from '@/components/farcaster/FarcasterLogin';
 
 // Separate component for Universal Profile connection
 const UniversalProfileConnection: React.FC<{ onSuccess: (data: any) => void }> = ({ onSuccess }) => {
@@ -111,7 +112,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
   config 
 }) => {
   const [isAuthenticating, setIsAuthenticating] = useState<string | null>(null);
-  const [connectionType, setConnectionType] = useState<'ens' | 'universal_profile' | null>(null);
+  const [connectionType, setConnectionType] = useState<'ens' | 'universal_profile' | 'farcaster' | null>(null);
 
   const handleConnectionSuccess = useCallback((profileData: any) => {
     console.log('[AuthenticationStep] Connection successful:', profileData);
@@ -168,7 +169,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
       }
     } else {
       // For wallet connections, set the connection type to show the right provider
-      setConnectionType(type as 'ens' | 'universal_profile');
+      setConnectionType(type as 'ens' | 'universal_profile' | 'farcaster');
     }
   }, [handleConnectionSuccess]);
 
@@ -196,6 +197,15 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
         gradientClass: 'gradient-pink-rose',
         buttonClass: 'btn-gradient-pink-rose',
         action: () => handleAuth('universal_profile')
+      },
+      {
+        id: 'farcaster',
+        title: 'Farcaster',
+        description: 'Sign in with Farcaster (Warpcast)',
+        icon: <Image src="/customers/farcaster.png" alt="Farcaster" width={24} height={24} />,
+        gradientClass: 'gradient-violet-purple',
+        buttonClass: 'btn-gradient-violet-purple',
+        action: () => handleAuth('farcaster')
       },
       {
         id: 'anonymous',
@@ -253,6 +263,46 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
             <EthereumProfileProvider storageKey="embed_ethereum">
               <EthereumConnection onSuccess={handleConnectionSuccess} />
             </EthereumProfileProvider>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (connectionType === 'farcaster') {
+    return (
+      <div className="embed-step">
+        <Card className="embed-card embed-card--md">
+          <CardHeader className="text-center pb-6">
+            <CardTitle className="text-xl">Farcaster</CardTitle>
+            <Button variant="outline" size="sm" onClick={handleBack} className="mt-2">
+              ← Back to Options
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <FarcasterLogin
+              onSuccess={async (profile) => {
+                // Add session via SessionManager
+                await sessionManager.addSession({
+                  sessionToken: profile.sessionToken,
+                  userId: profile.userId,
+                  identityType: 'farcaster' as any,
+                  name: profile.name,
+                  profileImageUrl: profile.avatar || undefined,
+                  expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+                  isActive: true,
+                });
+                handleConnectionSuccess({
+                  type: 'farcaster',
+                  userId: profile.userId,
+                  name: profile.name,
+                  avatar: profile.avatar,
+                  verificationLevel: 'verified' as const,
+                  sessionToken: profile.sessionToken,
+                });
+              }}
+              onBack={handleBack}
+            />
           </CardContent>
         </Card>
       </div>

@@ -399,12 +399,14 @@ export class MobileProfileDrawer {
   /**
    * Get identity type label for display (same as desktop)
    */
-  private getIdentityTypeLabel(identityType: 'ens' | 'universal_profile' | 'anonymous'): string {
+  private getIdentityTypeLabel(identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster'): string {
     switch (identityType) {
       case 'ens':
         return 'ENS';
       case 'universal_profile':
         return 'Universal Profile';
+      case 'farcaster':
+        return 'Farcaster';
       case 'anonymous':
         return 'Guest';
       default:

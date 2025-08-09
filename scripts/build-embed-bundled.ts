@@ -25,6 +25,12 @@ async function buildEmbedWithEsbuild() {
     const forumUrl = process.env.NEXT_PUBLIC_CURIA_FORUM_URL;
     const publicKey = process.env.NEXT_PUBLIC_CURIA_PUBKEY;
     
+    // Get Farcaster environment variables
+    const farcasterDomain = process.env.FARCASTER_SIWF_DOMAIN;
+    const farcasterCallbackUri = process.env.FARCASTER_SIWF_CALLBACK_URI;
+    const farcasterRelayUrl = process.env.FARCASTER_RELAY_BASE_URL;
+    const optimismRpcUrl = process.env.NEXT_PUBLIC_OPTIMISM_MAINNET_RPC_URL;
+    
     if (!hostUrl) {
       throw new Error('NEXT_PUBLIC_HOST_SERVICE_URL environment variable is required');
     }
@@ -60,6 +66,12 @@ async function buildEmbedWithEsbuild() {
         'CURIA_HOST_URL': JSON.stringify(hostUrl),
         'CURIA_FORUM_URL': JSON.stringify(forumUrl),
         'CURIA_PUBLIC_KEY': JSON.stringify(publicKey),
+        
+        // Inject Farcaster environment variables
+        'process.env.FARCASTER_SIWF_DOMAIN': JSON.stringify(farcasterDomain),
+        'process.env.FARCASTER_SIWF_CALLBACK_URI': JSON.stringify(farcasterCallbackUri),
+        'process.env.FARCASTER_RELAY_BASE_URL': JSON.stringify(farcasterRelayUrl),
+        'process.env.NEXT_PUBLIC_OPTIMISM_MAINNET_RPC_URL': JSON.stringify(optimismRpcUrl),
       },
       banner: {
         js: `/* Curia Embed Script - Built with esbuild ${new Date().toISOString()} */`

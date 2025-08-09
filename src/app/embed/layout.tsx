@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { QueryProvider } from "@/contexts/QueryProvider";
+import { FarcasterProvider } from "@/contexts/FarcasterProvider";
 
 export const metadata: Metadata = {
   title: "Curia - Web3 Forum Embed",
@@ -16,7 +17,9 @@ export default function EmbedLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased overflow-x-hidden">
         <QueryProvider>
-          {children}
+          <FarcasterProvider>
+            {children}
+          </FarcasterProvider>
         </QueryProvider>
       </body>
     </html>

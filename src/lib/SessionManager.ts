@@ -16,7 +16,7 @@
 export interface SessionData {
   sessionToken: string;
   userId: string;
-  identityType: 'ens' | 'universal_profile' | 'anonymous';
+  identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster';
   walletAddress?: string;
   ensName?: string;
   upAddress?: string;
@@ -362,7 +362,7 @@ export class SessionManager {
     return this.storage.activeSessions.find(s => s.sessionToken === token) || null;
   }
 
-  public getSessionsByIdentityType(type: 'ens' | 'universal_profile' | 'anonymous'): SessionData[] {
+  public getSessionsByIdentityType(type: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster'): SessionData[] {
     return this.getAllSessions().filter(s => s.identityType === type);
   }
 
@@ -504,7 +504,7 @@ export class SessionManager {
         session.sessionToken.length > 10 &&
         typeof session.userId === 'string' &&
         session.userId.length > 0 &&
-        ['ens', 'universal_profile', 'anonymous'].includes(session.identityType) &&
+        ['ens', 'universal_profile', 'anonymous', 'farcaster'].includes(session.identityType) &&
         session.expiresAt instanceof Date &&
         session.expiresAt > new Date() &&
         typeof session.isActive === 'boolean' &&

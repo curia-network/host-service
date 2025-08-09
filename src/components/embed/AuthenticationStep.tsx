@@ -20,7 +20,7 @@ import { EthereumProfileProvider, useEthereumProfile } from '@/contexts/Ethereum
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import Image from 'next/image';
 import { sessionManager } from '@/lib/SessionManager';
-import { FarcasterLogin } from '@/components/farcaster/FarcasterLogin';
+import { FarcasterLoginButton } from '@/components/FarcasterLoginButton';
 
 // Separate component for Universal Profile connection
 const UniversalProfileConnection: React.FC<{ onSuccess: (data: any) => void }> = ({ onSuccess }) => {
@@ -122,6 +122,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
   }, [onAuthenticated]);
 
   const handleAuth = useCallback(async (type: string) => {
+    console.log('[AuthenticationStep] handleAuth called with type:', type);
     setIsAuthenticating(type);
     
     if (type === 'anonymous') {
@@ -169,6 +170,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
       }
     } else {
       // For wallet connections, set the connection type to show the right provider
+      console.log('[AuthenticationStep] Setting connectionType to:', type);
       setConnectionType(type as 'ens' | 'universal_profile' | 'farcaster');
     }
   }, [handleConnectionSuccess]);
@@ -202,7 +204,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
         id: 'farcaster',
         title: 'Farcaster',
         description: 'Sign in with Farcaster (Warpcast)',
-        icon: <Image src="/customers/farcaster.png" alt="Farcaster" width={24} height={24} />,
+        icon: <Image src="/farcaster.png" alt="Farcaster" width={24} height={24} />,
         gradientClass: 'gradient-violet-purple',
         buttonClass: 'btn-gradient-violet-purple',
         action: () => handleAuth('farcaster')
@@ -270,6 +272,7 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
   }
 
   if (connectionType === 'farcaster') {
+    console.log('[AuthenticationStep] Rendering Farcaster connection screen');
     return (
       <div className="embed-step">
         <Card className="embed-card embed-card--md">
@@ -279,29 +282,29 @@ export const AuthenticationStep: React.FC<AuthenticationStepProps> = ({
               ← Back to Options
             </Button>
           </CardHeader>
-          <CardContent>
-            <FarcasterLogin
-              onSuccess={async (profile) => {
-                // Add session via SessionManager
+          <CardContent className="text-center">
+            <FarcasterLoginButton
+              auto
+              onComplete={async ({ user, token }) => {
+                console.log('[AuthenticationStep] Farcaster login completed:', { user, token });
                 await sessionManager.addSession({
-                  sessionToken: profile.sessionToken,
-                  userId: profile.userId,
+                  sessionToken: token,
+                  userId: user.user_id,
                   identityType: 'farcaster' as any,
-                  name: profile.name,
-                  profileImageUrl: profile.avatar || undefined,
+                  name: user.name,
+                  profileImageUrl: user.profile_picture_url || undefined,
                   expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
                   isActive: true,
                 });
                 handleConnectionSuccess({
                   type: 'farcaster',
-                  userId: profile.userId,
-                  name: profile.name,
-                  avatar: profile.avatar,
+                  userId: user.user_id,
+                  name: user.name,
+                  avatar: user.profile_picture_url,
                   verificationLevel: 'verified' as const,
-                  sessionToken: profile.sessionToken,
+                  sessionToken: token,
                 });
               }}
-              onBack={handleBack}
             />
           </CardContent>
         </Card>

@@ -151,7 +151,7 @@ export function AccountSwitcher() {
 
 interface AccountAvatarProps {
   account: {
-    identityType: 'ens' | 'universal_profile' | 'anonymous';
+    identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster';
     profileImageUrl?: string;
     ensName?: string;
     upAddress?: string;
@@ -196,6 +196,8 @@ function AccountAvatar({ account, size = 'md' }: AccountAvatarProps) {
         return <Crown className={iconSizes[size]} />;
       case 'universal_profile':
         return <Shield className={iconSizes[size]} />;
+      case 'farcaster':
+        return <Crown className={iconSizes[size]} />; // Using Crown for now, could be a custom Farcaster icon
       case 'anonymous':
         return <User className={iconSizes[size]} />;
     }
@@ -207,6 +209,8 @@ function AccountAvatar({ account, size = 'md' }: AccountAvatarProps) {
         return 'bg-purple-100 text-purple-600';
       case 'universal_profile':
         return 'bg-blue-100 text-blue-600';
+      case 'farcaster':
+        return 'bg-violet-100 text-violet-600';
       case 'anonymous':
         return 'bg-gray-100 text-gray-600';
     }
@@ -231,7 +235,7 @@ function AccountAvatar({ account, size = 'md' }: AccountAvatarProps) {
 // ============================================================================
 
 interface IdentityBadgeProps {
-  identityType: 'ens' | 'universal_profile' | 'anonymous';
+  identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster';
   size: 'sm' | 'md' | 'lg';
 }
 
@@ -248,6 +252,8 @@ function IdentityBadge({ identityType, size }: IdentityBadgeProps) {
         return 'bg-purple-500';
       case 'universal_profile':
         return 'bg-blue-500';
+      case 'farcaster':
+        return 'bg-violet-500';
       case 'anonymous':
         return 'bg-gray-400';
     }
@@ -275,6 +281,8 @@ function getDisplayName(account: any): string {
       return account.ensName || `ENS ${account.walletAddress?.slice(-6)}`;
     case 'universal_profile':
       return `UP ${account.upAddress?.slice(-6)}`;
+    case 'farcaster':
+      return account.ensName || `FC ${account.walletAddress?.slice(-6)}`;
     case 'anonymous':
       return `Anonymous ${account.sessionToken?.slice(-6)}`;
     default:
@@ -288,6 +296,8 @@ function getIdentityLabel(account: any): string {
       return account.ensName ? `ENS Domain` : `Ethereum ${account.walletAddress?.slice(0, 6)}...${account.walletAddress?.slice(-4)}`;
     case 'universal_profile':
       return `Universal Profile ${account.upAddress?.slice(0, 6)}...${account.upAddress?.slice(-4)}`;
+    case 'farcaster':
+      return account.ensName ? `Farcaster @${account.ensName}` : `Farcaster ${account.walletAddress?.slice(0, 6)}...${account.walletAddress?.slice(-4)}`;
     case 'anonymous':
       return 'Anonymous Session';
     default:

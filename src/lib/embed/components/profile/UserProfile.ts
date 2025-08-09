@@ -14,7 +14,7 @@ export interface UserProfile {
   userId: string;
   name: string;
   profilePictureUrl: string | null;
-  identityType: 'ens' | 'universal_profile' | 'anonymous';
+  identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster';
   walletAddress: string | null;
   ensDomain: string | null;
   upAddress: string | null;
@@ -456,12 +456,14 @@ export class UserProfileComponent {
   /**
    * Get identity type label for display
    */
-  private getIdentityTypeLabel(identityType: 'ens' | 'universal_profile' | 'anonymous'): string {
+  private getIdentityTypeLabel(identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster'): string {
     switch (identityType) {
       case 'ens':
         return 'ENS';
       case 'universal_profile':
         return 'Universal Profile';
+      case 'farcaster':
+        return 'Farcaster';
       case 'anonymous':
         return 'Guest';
       default:

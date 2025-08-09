@@ -59,6 +59,76 @@ export const ProfilePreviewStep: React.FC<ProfilePreviewStepProps> = ({
     );
   }
 
+  // Handle Farcaster profile display
+  if (profileData.type === 'farcaster') {
+    return (
+      <div className="embed-step">
+        <Card className="embed-card embed-card--md">
+          <CardHeader className="text-center pb-6">
+            <div className="flex justify-center mb-4">
+              <div className="embed-header-icon gradient-purple-pink">
+                <UserCheck className="w-8 h-8" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl embed-gradient-text">
+              Farcaster Profile
+            </CardTitle>
+            <CardDescription className="text-base">
+              Your Farcaster identity is verified and ready
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="px-6 pb-8">
+            <div className="text-center space-y-4">
+              {/* Profile Avatar */}
+              {profileData.avatar && (
+                <div className="flex justify-center">
+                  <img 
+                    src={profileData.avatar}
+                    alt={profileData.name || 'Profile'}
+                    className="w-20 h-20 rounded-full border-4 border-purple-200"
+                  />
+                </div>
+              )}
+              
+              {/* Profile Info */}
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900 dark:to-pink-900 rounded-xl p-6">
+                <div className="text-xl font-bold text-foreground mb-2">
+                  {profileData.name || 'Farcaster User'}
+                </div>
+                {profileData.userId && (
+                  <div className="text-sm text-purple-600 dark:text-purple-400 mb-2">
+                    {profileData.userId}
+                  </div>
+                )}
+                <div className="text-sm text-muted-foreground">
+                  ✓ Verified Farcaster Account
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <button
+                  onClick={onSwitchAccount}
+                  className="flex-1 px-4 py-2 border border-border rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                >
+                  Switch Account
+                </button>
+                
+                <button
+                  onClick={() => onContinue()}
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   // Fallback for anonymous or unknown profile types
   return (
     <div className="embed-step">

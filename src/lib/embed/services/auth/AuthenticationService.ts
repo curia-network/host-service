@@ -34,7 +34,7 @@ export interface UserProfile {
   userId: string;
   name: string;
   profilePictureUrl: string | null;
-  identityType: 'ens' | 'universal_profile' | 'anonymous';
+  identityType: 'ens' | 'universal_profile' | 'anonymous' | 'farcaster';
   walletAddress: string | null;
   ensDomain: string | null;
   upAddress: string | null;

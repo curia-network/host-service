@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
       return corsError;
     }
     
-    const { message, signature } = await request.json();
+    // Receive message, signature, and profile data from frontend
+    const { message, signature, profileData } = await request.json();
     if (!message || !signature) {
       const errorResponse = NextResponse.json({ error: 'Missing message or signature' }, { status: 400 });
       return applyCorsHeaders(errorResponse, origin);
@@ -41,7 +42,9 @@ export async function POST(request: NextRequest) {
     
     console.log('[api/auth/farcaster] Request data:', {
       hasMessage: !!message,
-      hasSignature: !!signature
+      hasSignature: !!signature,
+      hasProfileData: !!profileData,
+      profileData: profileData
     });
 
                const domain = process.env.NEXT_PUBLIC_FARCASTER_SIWF_DOMAIN || 'curia.network';
@@ -80,26 +83,20 @@ export async function POST(request: NextRequest) {
     // Address is nested in result.data.address
     const address = (result as any)?.data?.address as string | undefined;
     
-    // Extract username from SIWE message if available (for database storage)
-    let username: string | undefined;
-    try {
-      // Parse username from SIWE message - it's in the "farcaster://fid/username" resource
-      const resourceMatch = message.match(/Resources:\s*\n-\s*farcaster:\/\/fid\/\d+(?:\s*\n-\s*https:\/\/warpcast\.com\/([a-zA-Z0-9_-]+))?/);
-      if (resourceMatch && resourceMatch[1]) {
-        username = resourceMatch[1];
-      }
-    } catch (e) {
-      console.warn('[api/auth/farcaster] Could not extract username from message');
-    }
+    // Use profile data from frontend (insecure but free approach)
+    const displayName = profileData?.displayName || profileData?.username || `farcaster:${fid}`;
+    const avatar = profileData?.pfpUrl || null;
+    const username = profileData?.username || null;
+    const bio = profileData?.bio || null;
     
-    console.log('[api/auth/farcaster] Extracted data:', {
+    console.log('[api/auth/farcaster] Using profile data from frontend:', {
       fid,
       username,
+      displayName,
+      avatar: !!avatar,
+      bio: !!bio,
       address,
-      usernameType: typeof username,
-      addressType: typeof address,
-      hasAddress: !!address,
-      hasUsername: !!username
+      hasAddress: !!address
     });
 
     // Upsert user and create session
@@ -107,9 +104,7 @@ export async function POST(request: NextRequest) {
     try {
       await client.query('BEGIN');
       const userId = `fc:${fid}`;
-      const displayName = username || `farcaster:${fid}`;
-      const avatar = null; // Profile data should come from frontend
-      const ensDomain = username; // Can be null
+      const ensDomain = username; // Store username in ens_domain field
 
       const exists = await client.query('SELECT user_id FROM users WHERE user_id=$1', [userId]);
       if (exists.rowCount) {
@@ -124,22 +119,22 @@ export async function POST(request: NextRequest) {
       const session = await client.query(`INSERT INTO authentication_sessions (user_id, session_token, identity_type, wallet_address, signed_message, signature, expires_at) VALUES ($1,$2,'farcaster',$3,$4,$5,$6) RETURNING *`, [userId, token, address, message, signature, expiresAt]);
 
       await client.query('COMMIT');
-                   const response = NextResponse.json({
-               user: {
-                 user_id: userId,
-                 name: displayName,
-                 profile_picture_url: avatar,
-                 identity_type: 'farcaster',
-                 wallet_address: address,
-                 ens_domain: ensDomain,
-                 up_address: null,
-                 is_anonymous: false,
-                 farcaster_fid: fid, // Only include verified FID
-               },
-               token,
-               expiresAt: session.rows[0]?.expires_at,
-               authMethod: 'farcaster',
-             });
+      const response = NextResponse.json({
+        user: {
+          user_id: userId,
+          name: displayName,
+          profile_picture_url: avatar,
+          identity_type: 'farcaster',
+          wallet_address: address,
+          ens_domain: ensDomain,
+          up_address: null,
+          is_anonymous: false,
+          farcaster_fid: fid,
+        },
+        token,
+        expiresAt: session.rows[0]?.expires_at,
+        authMethod: 'farcaster',
+      });
       
       return applyCorsHeaders(response, origin);
     } finally {

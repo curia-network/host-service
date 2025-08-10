@@ -60,7 +60,13 @@ export const FarcasterLoginButton: React.FC<FarcasterLoginButtonProps> = ({ onCo
             },
             body: JSON.stringify({
               message,
-              signature
+              signature,
+              profileData: {
+                username: username,
+                displayName: displayName,
+                bio: bio,
+                pfpUrl: pfpUrl
+              }
             })
           });
 
